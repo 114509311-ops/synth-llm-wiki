@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>電子音樂與合成器入門指南 — LLM Wiki 教學簡報</title>
+  <style>
+    :root {
+      --bg-primary: #0b0e14;
+      --bg-card: #141923;
+      --bg-card-alt: #1b2230;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-purple: #a78bfa;
+      --accent-emerald: #34d399;
+      --wiki-badge-bg: rgba(56, 189, 248, 0.12);
+      --wiki-badge-border: rgba(56, 189, 248, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(167, 139, 250, 0.08), transparent 40%);
+    }
+
+    /* Top Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 11.11%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+      transition: width 0.35s ease;
+    }
+
+    /* Header Bar */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(11, 14, 20, 0.85);
+      backdrop-filter: blur(10px);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .course-tag {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slide-counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .toc-btn {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .toc-btn:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    /* Main Slide Viewport */
+    main {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 24px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1080px;
+      height: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 28px 36px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Layout inside Slides */
+    .slide-header {
+      margin-bottom: 14px;
+    }
+
+    .step-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+      line-height: 1.25;
+      font-weight: 800;
+      background: linear-gradient(120deg, #ffffff 30%, var(--accent-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+      line-height: 1.3;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-top: 4px;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      margin: 6px 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card.amber h3 { color: var(--accent-amber); }
+    .card.purple h3 { color: var(--accent-purple); }
+    .card.emerald h3 { color: var(--accent-emerald); }
+
+    .card p, .card li {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #dbe4ee;
+    }
+
+    ul.clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    ul.clean-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent-cyan);
+    }
+
+    .en-term {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.09);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .callout-box {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.1), rgba(167, 139, 250, 0.08));
+      border-left: 4px solid var(--accent-cyan);
+      padding: 12px 16px;
+      border-radius: 0 12px 12px 0;
+      font-size: 0.93rem;
+      line-height: 1.55;
+    }
+
+    /* Interactive Signal Flow on Slide 4 */
+    .signal-chain {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .signal-node {
+      flex: 1;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .signal-node:hover, .signal-node.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .signal-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--accent-amber);
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .node-badge {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--accent-amber);
+      font-weight: 700;
+    }
+
+    .node-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 4px 0 6px;
+      color: #fff;
+    }
+
+    .node-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Wiki Source Footer inside Slide */
+    .slide-source {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .wiki-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--wiki-badge-bg);
+      border: 1px solid var(--wiki-badge-border);
+      color: var(--accent-cyan);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    /* Bottom Navigation Controls (iPad Touch Friendly) */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: rgba(11, 14, 20, 0.92);
+      border-top: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 22px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      border-radius: 999px;
+      background: var(--accent-cyan);
+    }
+
+    /* Table of Contents Modal */
+    .toc-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .toc-modal.open {
+      display: flex;
+    }
+
+    .toc-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      max-width: 620px;
+      width: 100%;
+      padding: 24px;
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+
+    .toc-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      gap: 10px;
+    }
+
+    .toc-item:hover {
+      background: var(--bg-card-alt);
+    }
+
+    /* Responsive Adjustments for Portrait Tablet / Mobile */
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .signal-chain {
+        flex-direction: column;
+      }
+      .signal-arrow {
+        justify-content: center;
+        transform: rotate(90deg);
+      }
+      .slide {
+        padding: 20px 20px 16px;
+      }
+      main {
+        padding: 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressBar"></div>
+  </div>
+
+  <header>
+    <div class="course-tag">
+      <span class="pulse-dot"></span>
+      <span>LLM Wiki 教學簡報｜電子音樂與合成器入門</span>
+    </div>
+    <div class="header-actions">
+      <button class="toc-btn" onclick="toggleTOC()">☰ 章節目錄</button>
+      <span class="slide-counter" id="slideCounter">1 / 9</span>
+    </div>
+  </header>
+
+  <main id="slideContainer">
+
+    <!-- SLIDE 1: 封面 -->
+    <section class="slide active" data-title="封面：電子音樂與合成器入門指南">
+      <div class="slide-header">
+        <span class="step-pill">Beginner's Guide to Synthesizers</span>
+        <h1>從真空管到數位浪潮：<br>電子音樂與合成器入門指南</h1>
+        <p class="subtitle">給初學者的第一堂合成器課——用 9 張投影片看懂「聲音如何被電路創造」、東西岸路線之爭，以及它如何重塑現代流行與舞曲文化。</p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card">
+            <h3>01. 歷史脈絡</h3>
+            <p>從 1876 年音樂電報與不需碰觸的特雷門琴，一路走到現代電腦裡的軟體合成器。</p>
+          </div>
+          <div class="card amber">
+            <h3>02. 發聲原理</h3>
+            <p>拆解振盪器（VCO）、濾波器（VCF）與 ADSR 波封，理解合成器如何「雕刻」聲音。</p>
+          </div>
+          <div class="card purple">
+            <h3>03. 文化與社會</h3>
+            <p>探討鋼琴鍵盤為何成為標準、舞曲如何誕生，以及傳統樂手工會曾發起的抵制風波。</p>
+          </div>
+        </div>
+        <div class="callout-box">
+          💡 <strong>操作提示：</strong>點擊下方按鈕、使用鍵盤左右方向鍵（← / →），或在平板螢幕上左右滑動即可切換投影片。每頁右下角皆標示對應的 <strong>LLM Wiki 知識庫檔案</strong>。
+        </div>
+      </div>
+
+      <div class="slide-source">
+        <span class="wiki-pill">Wiki 來源：00_Index.md</span>
+        <span>原始文獻：綜合五份電子音樂史與合成技術文獻</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: 什麼是合成器？ -->
+    <section class="slide" data-title="02. 什麼是合成器（Synthesizer）？">
+      <div class="slide-header">
+        <span class="step-pill">Core Definition · 核心定義</span>
+        <h2>什麼是合成器 <span class="en-term">Synthesizer</span>？</h2>
+        <p class="subtitle">不是所有插電的鍵盤都叫合成器——關鍵在於「聲音從哪裡來」以及「能否大幅塑形」。</p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3>🎹 傳統電鋼琴 / 電風琴（機電樂器）</h3>
+            <ul class="clean-list">
+              <li><strong>發聲起點：</strong>先透過琴槌敲擊鋼片、音叉或機械轉輪產生實體震動，再經由拾音器把聲音放大。</li>
+              <li><strong>音色限制：</strong>原始音色已經固定，演奏者通常只能調整音量、基本等化器（EQ）或加上殘響效果。</li>
+            </ul>
+          </div>
+          <div class="card emerald">
+            <h3>🎛️ 合成器 <span class="en-term">Synthesizer</span></h3>
+            <ul class="clean-list">
+              <li><strong>從無到有創造：</strong>透過類比電路（Analog Circuitry）或數位運算，直接產生純電子音訊波形。</li>
+              <li><strong>高度自由塑形：</strong>允許使用者透過濾波器、波封與調變器，從底層重新設計聲音的明暗、起落與音色（Timbre）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout-box">
+          <strong>一句話理解：</strong>傳統樂器像是「錄下現成的樂器聲再放大」；合成器則像是「給你電流原料與雕刻刀，讓你親手捏出世界上原本不存在的聲音」。
+        </div>
+      </div>
+
+      <div class="slide-source">
+        <span class="wiki-pill">Wiki 來源：00_Index.md</span>
+        <span>原始文獻：Wikipedia《Synthesizer》；Yamaha《History of the Synthesizer, Part 1》</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: 合成器的前世 -->
+    <section class="slide" data-title="03. 合成器的前世（1870s–1950s）">
+      <div class="slide-header">
+        <span class="step-pill">Early Precursors · 早期實驗</span>
+        <h2>合成器的前世（1870s–1950s）</h2>
+        <p class="subtitle">在現代鍵盤合成器誕生前，科學家與前衛作曲家經歷了半世紀的電聲實驗。</p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card">
+            <h3>⚡ 19 世紀末電聲萌芽</h3>
+            <ul class="clean-list">
+              <li><strong>音樂電報（1876）：</strong>Elisha Gray 利用電磁鐵震動鋼片產生音高。</li>
+              <li><strong>電傳和聲器 <span class="en-term">Telharmonium</span>（1895）：</strong>重達 200 噸的發電機陣列，疊加正弦波並透過電話線轉播音樂。</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>📡 真空管與隔空演奏</h3>
+            <ul class="clean-list">
+              <li><strong>特雷門琴 <span class="en-term">Theremin</span>（1920）：</strong>完全不需碰觸！靠雙手在兩根天線旁移動，利用電容變化控制音高與音量。</li>
+              <li><strong>特勞特琴 <span class="en-term">Trautonium</span>（1930）：</strong>改用一條拉緊的金屬線演奏，已具備減法濾波概念。</li>
+            </ul>
+          </div>
+          <div class="card purple">
+            <h3>🏛️ 1950s 工作室與巨型機</h3>
+            <ul class="clean-list">
+              <li><strong>法國「具象音樂」：</strong>Pierre Schaeffer 主張剪接真實環境錄音進行創作。</li>
+              <li><strong>德國「電子音樂」：</strong>主張純電子訊號發聲。</li>
+              <li><strong>RCA Mark II（1957）：</strong>長 6 公尺、上千支真空管，需用「打孔紙帶」輸入指令。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-source">
+        <span class="wiki-pill">Wiki 來源：01_Early_Precursors.md</span>
+        <span>原始文獻：Jeffrey Hass《Synthesis Ch.4》；MusicRadar《A short history...》</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: 四大核心元件 -->
+    <section class="slide" data-title="04. 合成器如何發聲？四大核心元件">
+      <div class="slide-header">
+        <span class="step-pill">Signal Flow · 核心訊號路徑</span>
+        <h2>合成器如何發聲？四大核心元件</h2>
+        <p class="subtitle">經典類比合成器的聲音就像一場「雕刻流程」（點擊下方模組查看初學者白話解析）：</p>
+      </div>
+
+      <div class="slide-body">
+        <div class="signal-chain" id="signalChain">
+          <div class="signal-node selected" onclick="selectNode(0)">
+            <div class="node-badge">STEP 1 · VCO</div>
+            <div class="node-title">振盪器 Oscillator</div>
+            <div class="node-desc">產生原始電流波形：圓潤的正弦波、泛音豐富的鋸齒波、三角波與脈衝波。</div>
+          </div>
+          <div class="signal-arrow">➔</div>
+          <div class="signal-node" onclick="selectNode(1)">
+            <div class="node-badge">STEP 2 · VCF</div>
+            <div class="node-title">濾波器 Filter</div>
+            <div class="node-desc">音色雕刻刀！低通濾波器（LPF）削去高頻，搭配共鳴（Resonance）調整明暗。</div>
+          </div>
+          <div class="signal-arrow">➔</div>
+          <div class="signal-node" onclick="selectNode(2)">
+            <div class="node-badge">STEP 3 · VCA</div>
+            <div class="node-title">壓控放大器 Amplifier</div>
+            <div class="node-desc">控制最終輸出的音量增益（Gain），決定聲音何時出現與整體大小聲。</div>
+          </div>
+          <div class="signal-arrow">+</div>
+          <div class="signal-node" onclick="selectNode(3)">
+            <div class="node-badge">MODULATOR · ADSR</div>
+            <div class="node-title">波封 Envelope</div>
+            <div class="node-desc">塑造聲音隨時間的動態：起音（A）、衰減（D）、延持（S）、釋音（R）。</div>
+          </div>
+        </div>
+
+        <div class="callout-box" id="nodeDetailBox">
+          🔊 <strong>VCO（壓控振盪器）原理：</strong>就像雕刻家拿到的一塊「原木」。不同的幾何波形決定了基礎泛音多寡——例如<strong>鋸齒波（Sawtooth）</strong>聲音明亮厚實，適合做主奏或弦樂；<strong>正弦波（Sine）</strong>純淨無泛音，適合做深沉低音（Sub-bass）。另有 <strong>LFO（低頻振盪器）</strong>可自動微調音高製造顫音（Vibrato）。
+        </div>
+      </div>
+
+      <div class="slide-source">
+        <span class="wiki-pill">Wiki 來源：02_How_Synths_Work.md</span>
+        <span>原始文獻：Wikipedia《Synthesizer》；Jeffrey Hass《Synthesis Ch.4》</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: 主要聲音合成技術 -->
+    <section class="slide" data-title="05. 怎麼「調配」音色？主要合成技術">
+      <div class="slide-header">
+        <span class="step-pill">Synthesis Methods · 發聲配方</span>
+        <h2>怎麼「調配」音色？主要合成技術</h2>
+        <p class="subtitle">除了類比電路，隨著數位技術發展，工程師也發明了多種不同的聲音合成方式：</p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. 減法合成 <span class="en-term">Subtractive</span></h3>
+            <p>先產生泛音豐富的波形，再用濾波器「減去」不需要的頻率。音色<strong>溫暖飽滿</strong>，是 Moog 等經典類比合成器的核心。</p>
+          </div>
+          <div class="card amber">
+            <h3>2. 調頻合成 <span class="en-term">FM Synthesis</span></h3>
+            <p>用一個「調變波」快速改變「載波」的頻率。能創造<strong>清脆、具金屬感或電鋼琴般</strong>的音色（代表：Yamaha DX7）。</p>
+          </div>
+          <div class="card purple">
+            <h3>3. 取樣合成 <span class="en-term">Sample-Based</span></h3>
+            <p>直接錄製真實樂器或人聲的數位片段，再透過濾波器與波封改變音高與質感（代表：Fairlight CMI）。</p>
+          </div>
+          <div class="card emerald">
+            <h3>4. 波表、顆粒與物理建模</h3>
+            <p><strong>波表（Wavetable）</strong>在多組波形間平滑掃描；<strong>顆粒（Granular）</strong>將音訊切成毫秒微粒重組；<strong>物理建模</strong>則用數學模擬琴弦與管身震動。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-source">
+        <span class="wiki-pill">Wiki 來源：02_How_Synths_Work.md</span>
+        <span>原始文獻：Wikipedia《Synthesizer》；Jeffrey Hass《Synthesis Ch.4》</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: 1960s 類比革命：東岸 Moog vs. 西岸 Buchla -->
+    <section class="slide" data-title="06. 1960s 類比革命：東岸 Moog vs. 西岸 Buchla">
+      <div class="slide-header">
+        <span class="step-pill">East Coast vs. West Coast · 科技社會學</span>
+        <h2>1960s 類比革命：東岸 Moog vs. 西岸 Buchla</h2>
+        <p class="subtitle">矽電晶體降價至 25 美分，讓合成器縮小為模組化機櫃——但東西岸先驅卻走上截然不同的路：</p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3>🗽 東岸：Robert Moog（商業與鍵盤路線）</h3>
+            <ul class="clean-list">
+              <li><strong>採用傳統鋼琴鍵盤：</strong>採納音樂家建議，讓機器「看起來像樂器」，大幅降低大眾學習門檻。</li>
+              <li><strong>制定行業標準：</strong>確立「每八度一伏特（1 V/oct）」電壓控制標準，以減法合成為主，成功打入流行與搖滾市場。</li>
+            </ul>
+          </div>
+          <div class="card purple">
+            <h3>🌉 西岸：Don Buchla（實驗與觸控路線）</h3>
+            <ul class="clean-list">
+              <li><strong>拒絕鋼琴鍵盤：</strong>認為鍵盤是為「敲擊琴弦」發明的舊技術，會限制作曲家的創意與音律。</li>
+              <li><strong>前衛觸控介面：</strong>改用感壓觸控板、低通閘與「不確定性來源（Source of Uncertainty）」隨機模組探索未知聲響。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout-box">
+          🔍 <strong>科技社會學（SCOT）啟示：</strong>早期合成器充滿<strong>詮釋彈性（Interpretative Flexibility）</strong>，連電路因溫度產生的「音準不精準」都被前衛樂手視為有機魅力；最終因商業樂手群體的需求，市場才<strong>技術定型（Closure）</strong>為我們熟悉的「鍵盤合成器」。
+        </div>
+      </div>
+
+      <div class="slide-source">
+        <span class="wiki-pill">Wiki 來源：03_Moog_vs_Buchla.md</span>
+        <span>原始文獻：Pinch &amp; Trocco (1998)《The Social Construction of the Early Electronic Music Synthesizer》</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: 走向大眾與數位化 -->
+    <section class="slide" data-title="07. 走向大眾與數位化（1970s–現代）">
+      <div class="slide-header">
+        <span class="step-pill">Evolution · 技術演進三階段</span>
+        <h2>走向大眾與數位化（1970s–現代）</h2>
+        <p class="subtitle">從笨重的錄音室機櫃，進化為人手一台的舞台樂器、數位工作站與電腦軟體：</p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card">
+            <h3>1970s｜便攜化與音色記憶</h3>
+            <ul class="clean-list">
+              <li><strong>Minimoog（1970）：</strong>免插跳線、首進樂器行販售，確立滑音輪與調變輪標準。</li>
+              <li><strong>複音化（Polyphony）：</strong>可同時彈和弦（如 Yamaha CS-80）。</li>
+              <li><strong>Prophet-5（1978）：</strong>首款內建微處理器，可一鍵儲存與呼叫旋鈕參數。</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>1980s｜MIDI 與數位霸權</h3>
+            <ul class="clean-list">
+              <li><strong>MIDI 1.0 協定（1982）：</strong>讓不同廠牌樂器與電腦能互相連線同步演奏。</li>
+              <li><strong>Yamaha DX7（1983）：</strong>銷量破 10 萬台的純數位 FM 合成器。</li>
+              <li><strong>Korg M1（1988）：</strong>整合取樣、效果器與編曲機的暢銷音樂工作站。</li>
+            </ul>
+          </div>
+          <div class="card emerald">
+            <h3>1990s 至今｜軟體與類比復興</h3>
+            <ul class="clean-list">
+              <li><strong>VST 軟體外掛（1999）：</strong>合成器全面虛擬化，直接運作於電腦 DAW 錄音軟體中。</li>
+              <li><strong>Eurorack 模組復興：</strong>1995 年 Dieter Doepfer 公開規格，重燃實體旋鈕與類比電路熱潮。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-source">
+        <span class="wiki-pill">Wiki 來源：04_Digital_and_Modern.md</span>
+        <span>原始文獻：Jeffrey Hass《Synthesis Ch.4》；Wikipedia《Synthesizer》</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: 音樂曲風與文化衝擊 -->
+    <section class="slide" data-title="08. 音樂曲風與文化衝擊">
+      <div class="slide-header">
+        <span class="step-pill">Culture &amp; Impact · 社會文化影響</span>
+        <h2>音樂曲風與文化衝擊</h2>
+        <p class="subtitle">合成器不僅改變了音樂聽起來的樣子，也改寫了舞池文化與音樂產業的勞動結構：</p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card">
+            <h3>🎼 打破「噪音」偏見</h3>
+            <p>1968 年 Wendy Carlos 以 Moog 演奏巴哈《Switched-On Bach》成為暢銷經典，讓主流樂壇相信合成器能做出富情感的音樂；1974 年德國 <strong>Kraftwerk</strong>《Autobahn》則確立純電子流行美學。</p>
+          </div>
+          <div class="card amber">
+            <h3>🕺 舞曲革命：House &amp; Techno</h3>
+            <p>80 年代中後期，芝加哥與底特律非裔製作人買下滯銷的廉價二手 <strong>Roland TB-303 與 TR-808/909</strong>，意外創造出 House 與 Techno 舞曲，席捲全球銳舞（Rave）文化。</p>
+          </div>
+          <div class="card purple">
+            <h3>🎻 樂手工會的抵制風波</h3>
+            <p>因一台合成器就能模仿整個弦樂團，美英樂手工會曾擔憂失業而一度禁止使用合成器（如《Video Killed the Radio Star》錄製時便曾遭警告），直到樂手證明其演奏專業性才解禁。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-source">
+        <span class="wiki-pill">Wiki 來源：05_Culture_and_Genres.md</span>
+        <span>原始文獻：MusicRadar《A short history...》；Wikipedia《Synthesizer》；Pinch &amp; Trocco (1998)</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: 重點總結與 Wiki 探索地圖 -->
+    <section class="slide" data-title="09. 重點總結與 LLM Wiki 探索地圖">
+      <div class="slide-header">
+        <span class="step-pill">Summary &amp; Knowledge Map · 總結</span>
+        <h2>重點總結與 LLM Wiki 探索地圖</h2>
+        <p class="subtitle">初學者帶走這三個核心觀念，就能看懂所有合成器的前世今生：</p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card emerald">
+            <h3>觀念 1｜訊號塑形</h3>
+            <p>合成器透過 <strong>VCO 產生波形 → VCF 過濾頻率 → VCA 與 ADSR 塑造動態</strong>，從無到有創造聲音。</p>
+          </div>
+          <div class="card">
+            <h3>觀念 2｜社會選擇</h3>
+            <p>合成器並非天生就有鋼琴鍵盤，而是工程師與流行樂手在商業與實驗拉鋸下共同定型的結果。</p>
+          </div>
+          <div class="card amber">
+            <h3>觀念 3｜數位與類比並存</h3>
+            <p>從巨型真空管、80 年代數位 DX7 到今日電腦 VST 與實體 Eurorack，新舊技術不斷融合。</p>
+          </div>
+        </div>
+
+        <div class="card" style="padding: 12px 16px;">
+          <h3 style="margin-bottom: 6px;">📚 本簡報對應的 LLM Wiki 知識庫檔案一覽</h3>
+          <p style="font-size: 0.85rem; line-height: 1.6;">
+            <span class="en-term">00_Index.md</span> 總覽索引 ｜
+            <span class="en-term">01_Early_Precursors.md</span> 早期前身樂器 ｜
+            <span class="en-term">02_How_Synths_Work.md</span> 核心元件與合成技術 ｜
+            <span class="en-term">03_Moog_vs_Buchla.md</span> 東西岸路線與 SCOT ｜
+            <span class="en-term">04_Digital_and_Modern.md</span> 數位化與類比復興 ｜
+            <span class="en-term">05_Culture_and_Genres.md</span> 曲風與文化衝擊
+          </p>
+        </div>
+      </div>
+
+      <div class="slide-source">
+        <span class="wiki-pill">Wiki 來源：00_Index.md ～ 05_Culture_and_Genres.md</span>
+        <span>完整對應 6 份 Wiki 知識庫頁面</span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← 上一頁</button>
+    <div class="dots" id="dotsContainer"></div>
+    <button class="nav-btn primary" id="nextBtn" onclick="changeSlide(1)">下一頁 →</button>
+  </footer>
+
+  <!-- Table of Contents Modal -->
+  <div class="toc-modal" id="tocModal" onclick="if(event.target === this) toggleTOC()">
+    <div class="toc-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="color:#fff; font-size:1.15rem;">📑 教學簡報章節目錄</h3>
+        <button class="toc-btn" onclick="toggleTOC()">✕ 關閉</button>
+      </div>
+      <div id="tocList"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const tocList = document.getElementById('tocList');
+
+    // Initialize dots and TOC
+    slides.forEach((slide, idx) => {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (idx === 0 ? ' active' : '');
+      dot.onclick = () => goToSlide(idx);
+      dotsContainer.appendChild(dot);
+
+      const item = document.createElement('div');
+      item.className = 'toc-item';
+      item.innerHTML = `<span style="font-size:0.92rem; color:#f1f5f9;">${slide.dataset.title}</span><span style="font-family:monospace; color:#38bdf8; font-size:0.8rem;">P.${idx + 1}</span>`;
+      item.onclick = () => {
+        goToSlide(idx);
+        toggleTOC();
+      };
+      tocList.appendChild(item);
+    });
+
+    function updateUI() {
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === currentSlide);
+      });
+      document.querySelectorAll('.dot').forEach((d, i) => {
+        d.classList.toggle('active', i === currentSlide);
+      });
+      progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+      slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.textContent = currentSlide === totalSlides - 1 ? '已完成 ✓' : '下一頁 →';
+    }
+
+    function changeSlide(delta) {
+      const target = currentSlide + delta;
+      if (target >= 0 && target < totalSlides) {
+        currentSlide = target;
+        updateUI();
+      }
+    }
+
+    function goToSlide(index) {
+      currentSlide = index;
+      updateUI();
+    }
+
+    function toggleTOC() {
+      document.getElementById('tocModal').classList.toggle('open');
+    }
+
+    // Interactive Signal Flow Detail on Slide 4
+    const nodeDetails = [
+      '🔊 <strong>VCO（壓控振盪器）原理：</strong>就像雕刻家拿到的一塊「原木」。不同的幾何波形決定了基礎泛音多寡——例如<strong>鋸齒波（Sawtooth）</strong>聲音明亮厚實，適合做主奏或弦樂；<strong>正弦波（Sine）</strong>純淨無泛音，適合做深沉低音（Sub-bass）。另有 <strong>LFO（低頻振盪器）</strong>可自動微調音高製造顫音（Vibrato）。',
+      '🎛️ <strong>VCF（壓控濾波器）原理：</strong>就像把原木的多餘邊角削掉。<strong>低通濾波器（LPF）</strong>會把高於截止頻率的尖銳高頻切掉，讓聲音變溫暖悶厚；調高<strong>共鳴（Resonance）</strong>則會在截止點製造酸性的共鳴尖峰。',
+      '🎚️ <strong>VCA（壓控放大器）原理：</strong>就像聲音的總水龍頭，受控於鍵盤觸發或波封產生器的電壓，決定音訊最終要放大多少音量送到喇叭。',
+      '📈 <strong>ADSR 波封原理：</strong>由 Vladimir Ussachevsky 提出規格。<strong>Attack</strong> 決定聲音衝出來的速度（慢起音像弦樂、快起音像打擊樂）；<strong>Decay</strong> 是回落時間；<strong>Sustain</strong> 是按住琴鍵時維持的音量高度；<strong>Release</strong> 則是放開琴鍵後的餘韻長度。'
+    ];
+
+    function selectNode(idx) {
+      document.querySelectorAll('.signal-node').forEach((n, i) => {
+        n.classList.toggle('selected', i === idx);
+      });
+      document.getElementById('nodeDetailBox').innerHTML = nodeDetails[idx];
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft') {
+        changeSlide(-1);
+      } else if (e.key === 'Escape') {
+        document.getElementById('tocModal').classList.remove('open');
+      }
+    });
+
+    // Touch swipe support for iPad
+    let touchStartX = 0;
+    const container = document.getElementById('slideContainer');
+    container.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    container.addEventListener('touchend', (e) => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) changeSlide(1);
+        else changeSlide(-1);
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>
